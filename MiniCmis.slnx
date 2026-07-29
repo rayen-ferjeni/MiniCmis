@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MiniCmis.Api/MiniCmis.Api.csproj" />
+  <Project Path="MiniCmis.Tests/MiniCmis.Tests.csproj" />
+</Solution>
