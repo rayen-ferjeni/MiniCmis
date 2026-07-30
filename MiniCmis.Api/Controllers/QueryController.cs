@@ -28,7 +28,7 @@ public class QueryController : ControllerBase
         var op = match.Groups[3].Value;
         var rawValue = match.Groups[4].Value;
 
-        var propDef = _db.PropertyDefinitions.FirstOrDefault(p => p.TypeId == typeId && p.LocalName == propName);
+        var propDef = _db.PropertyDefinitions.FirstOrDefault(p => p.TypeId == typeId && (p.LocalName == propName || p.Id == propName));
         if (propDef == null)
             return BadRequest(new CmisErrorDto { Exception = "invalidArgument", Message = $"Propriété '{propName}' inconnue pour '{typeId}'" });
 
