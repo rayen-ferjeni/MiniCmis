@@ -145,6 +145,23 @@ public class ObjectsController : ControllerBase
         _db.CmisObjects.Add(newDoc);
         _db.SaveChanges();
 
+        foreach(var kvp in props)
+{
+            if (kvp.Key.StartsWith("cmis:")) continue; // on ignore les propriétés système (déjà gérées)
+
+            var propDef = _db.PropertyDefinitions.FirstOrDefault(p => p.TypeId == newDoc.TypeId && p.LocalName == kvp.Key);
+            if (propDef != null)
+            {
+                _db.ObjectProperties.Add(new ObjectProperty
+                {
+                    ObjectId = newDoc.Id,
+                    PropertyDefId = propDef.Id,
+                    Value = kvp.Value
+                });
+            }
+        }
+        _db.SaveChanges();
+
         return Ok(new { properties = ToDto(newDoc) });
     }
 
