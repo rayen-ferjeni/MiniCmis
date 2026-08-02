@@ -399,3 +399,5 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+MiniCmis.Api/uploads/*
+!MiniCmis.Api/uploads/.gitkeep
