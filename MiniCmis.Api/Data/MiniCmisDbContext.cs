@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MiniCmis.Api.Models.Entities;
+using MiniCmis.Domain.Models.Entities;
+
 
 namespace MiniCmis.Api.Data;
 

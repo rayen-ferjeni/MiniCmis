@@ -1,0 +1,39 @@
+﻿@page "/sql-query"
+@inject CmisWorkbench.Services.CmisService QueryService
+<h3> executer une requete sql</h3>
+<div class="mb-3">
+    <label class="form-label">Requête SQL :</label>
+    <textarea class="form-control" rows="4" @bind="sqlStatement" placeholder="SELECT * FROM Contract WHERE Amount > 1000"> </textarea>
+</div>
+<button class="btn btn-primary mb-3" @onclick="RunQuery" disabled="@isLoading">
+    @(isLoading ? "Exécution..." : "Exécuter")
+</button>
+@if (!string.IsNullOrEmpty(jsonResult))
+{
+    <h4>Résultat :</h4>
+    <pre class="bg-dark text-light p-3 rounded"><code>@jsonResult</code></pre>
+}
+@code {
+    private string sqlStatement = "";
+    private string jsonResult = "";
+    private bool isLoading = false;
+    private async Task RunQuery()
+    {
+        if (string.IsNullOrWhiteSpace(sqlStatement)) return;
+        isLoading = true;
+        try
+        {
+            jsonResult = await QueryService.ExecuteQueryAsync(sqlStatement);
+        }
+        catch (System.Exception ex)
+        {
+            jsonResult = $"Erreur : {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+
+    }
+
+}

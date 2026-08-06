@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MiniCmis.Api.Data;
 using Microsoft.EntityFrameworkCore;
-using MiniCmis.Api.Models.Dto;
+using MiniCmis.Api.Data;
+using MiniCmis.Domain.Models.Dto;
 namespace MiniCmis.Api.Controllers;
 
 [ApiController]
@@ -22,6 +22,7 @@ public class TypesController : ControllerBase
         {
             "typeChildren" => GetTypeChildren(typeId),
             "typeDefinition" => GetTypeDefinition(typeId),
+
             _ => BadRequest(new CmisErrorDto { Exception = "invalidArgument", Message = $"cmisselector '{cmisselector}' inconnu" })
         };
     }
@@ -29,19 +30,16 @@ public class TypesController : ControllerBase
     private IActionResult GetTypeChildren(string? typeId)
     {
         var children = _db.ObjectTypes
-        .Where(t => t.ParentTypeId == typeId)
-        .Select(t => new TypeChildDto { Id = t.Id, QueryName = t.Id })
-        .ToList();
+            .Where(t => t.ParentTypeId == typeId)
+            .Select(t => new TypeChildDto { Id = t.Id, QueryName = t.Id })
+            .ToList();
 
         return Ok(new { types = children });
     }
 
     private IActionResult GetTypeDefinition(string? typeId)
     {
-        var type = _db.ObjectTypes
-            .Include(t => t.PropertyDefinitions)
-            .FirstOrDefault(t => t.Id == typeId);
-
+        var type = _db.ObjectTypes.Include(t => t.PropertyDefinitions).FirstOrDefault(t => t.Id == typeId);
         if (type == null)
             return NotFound(new CmisErrorDto { Exception = "objectNotFound", Message = $"Type '{typeId}' introuvable" });
 
@@ -56,11 +54,6 @@ public class TypesController : ControllerBase
                 Queryable = p.Queryable
             });
 
-        var dto = new TypeDefinitionDto
-        {
-            Id = type.Id,
-            PropertyDefinitions = props
-        };
-        return Ok(dto);
+        return Ok(new TypeDefinitionDto { Id = type.Id, PropertyDefinitions = props });
     }
 }

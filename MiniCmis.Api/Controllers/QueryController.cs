@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MiniCmis.Api.Data;
-using MiniCmis.Api.Models.Dto;
-using MiniCmis.Api.Models.Entities;
+using MiniCmis.Domain.Models.Dto;
+using MiniCmis.Domain.Models.Entities;
 using System.Text.RegularExpressions;
 
 namespace MiniCmis.Api.Controllers;
@@ -18,7 +18,7 @@ public class QueryController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Query([FromForm] string statement)
+    public IActionResult Query([FromForm] string statement, BuildProperty cmisProperties1)
     {
         var withWhereMatch = Regex.Match(statement, @"SELECT \* FROM (\w+) WHERE (.+)", RegexOptions.IgnoreCase);
         var withoutWhereMatch = Regex.Match(statement, @"SELECT \* FROM (\w+)\s*$", RegexOptions.IgnoreCase);
@@ -60,6 +60,9 @@ public class QueryController : ControllerBase
         List<CmisObject> candidates = _db.CmisObjects.Where(o => o.TypeId == typeId).ToList();
         List<CmisObject> results = new List<CmisObject>();
 
+
+        var QResult = new QueryResult();
+
         foreach (var obj in candidates)
         {
             bool matchesAll = true;
@@ -72,7 +75,17 @@ public class QueryController : ControllerBase
                 }
             }
             if (matchesAll)
-                results.Add(obj);
+            {
+                var cmisProperties = BuildFullProperties(obj);
+                var dict = new Dictionary<string, object>();
+               foreach(var cmisProperty in cmisProperties)
+                {
+
+                }
+
+
+            }
+               
         }
 
         var objects = results.Select(o => new { properties = BuildFullProperties(o) }).ToList();

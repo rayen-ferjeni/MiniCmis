@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="CmisWorkbench/CmisWorkbench.csproj" Id="7b3086f3-a370-40ed-bce3-f7ff3aeaf7e6" />
   <Project Path="MiniCmis.Api/MiniCmis.Api.csproj" />
+  <Project Path="MiniCmis.Domain/MiniCmis.Domain.csproj" Id="13872db0-d6f9-40eb-aa72-2632e9e7631f" />
   <Project Path="MiniCmis.Tests/MiniCmis.Tests.csproj" />
 </Solution>

@@ -1,10 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using MiniCmis.Api.Data;
-using MiniCmis.Api.Models.Entities;
+using MiniCmis.Domain.Models.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowBlazor",
+        policy =>
+        {
+            policy.AllowAnyOrigin()
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -13,6 +22,8 @@ builder.Services.AddDbContext<MiniCmisDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
+app.UseCors("AllowBlazor");
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<MiniCmisDbContext>();
@@ -30,8 +41,7 @@ using (var scope = app.Services.CreateScope())
             new PropertyDefinition { Id = "Contract_Amount", TypeId = "Contract", LocalName = "Amount", DataType = "decimal", Cardinality = "single", Updatability = "readwrite", Required = true, Queryable = true }
         );
 
-        db.CmisObjects.Add(new CmisObject { Id = "folder-root", TypeId = "cmis:folder", Name = "root", ParentFolderId = null, BaseType = "folder", CreatedDate = DateTime.UtcNow, ModifiedDate = DateTime.UtcNow });
-
+       
         db.SaveChanges();
     }
 }

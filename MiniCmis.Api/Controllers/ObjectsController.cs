@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MiniCmis.Api.Data;
-using MiniCmis.Api.Models.Dto;
-using MiniCmis.Api.Models.Entities;
+using MiniCmis.Domain.Models.Dto;
+using MiniCmis.Domain.Models.Entities;
+
 
 namespace MiniCmis.Api.Controllers;
 
@@ -239,13 +240,16 @@ public class ObjectsController : ControllerBase
         }
     }
 
-    private static CmisObjectDto ToDto(CmisObject obj) => new()
+    private static CmisObjectDto ToDto(CmisObject obj)
     {
-        ObjectId = obj.Id,
-        Name = obj.Name,
-        Path = obj.Name == "root" ? "/" : $"/{obj.Name}",
-        ObjectTypeId = obj.TypeId
-    };
+        return new()
+        {
+            ObjectId = obj.Id,
+            Name = obj.Name,
+            Path = obj.Name == "root" ? "/" : $"/{obj.Name}",
+            ObjectTypeId = obj.TypeId      
+        };
+    }
 
     private static Dictionary<string, string> ToDict(string[] propertyId, string[] propertyValue)
     {
