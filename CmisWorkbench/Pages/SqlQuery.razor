@@ -23,7 +23,7 @@
         isLoading = true;
         try
         {
-            jsonResult = await QueryService.ExecuteQueryAsync(sqlStatement);
+            jsonResult = await QueryService.ExecuteQueryRawAsync(sqlStatement);
         }
         catch (System.Exception ex)
         {

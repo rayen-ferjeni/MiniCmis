@@ -1,17 +1,32 @@
-﻿
-using MiniCmis.Domain.Models.Entities;
-using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Text.Json.Serialization;
 
 namespace MiniCmis.Domain.Models.Dto
 {
+    /// <summary>
+    /// Réponse d'une requête CMIS (browser binding) : { results, hasMoreItems, numItems }.
+    /// </summary>
     public class QueryResult
     {
-        public List <CmisProperties> Results { get; set; } = new List<CmisProperties>();
+        [JsonPropertyName("results")]
+        public List<CmisQueryRow> Results { get; set; } = new List<CmisQueryRow>();
+
+        [JsonPropertyName("hasMoreItems")]
+        public bool HasMoreItems { get; set; }
+
+        [JsonPropertyName("numItems")]
+        public int NumItems { get; set; }
     }
-    public class CmisProperties
+
+    /// <summary>
+    /// Une ligne de résultat : le dictionnaire des propriétés indexé par identifiant de propriété.
+    /// </summary>
+    public class CmisQueryRow
     {
-        public List <Dictionary<string, CmisFullPropertyDto>> Properties { get; set; } = new List<Dictionary<string, CmisFullPropertyDto>>();
+        [JsonPropertyName("properties")]
+        public Dictionary<string, CmisFullPropertyDto> Properties { get; set; } = new Dictionary<string, CmisFullPropertyDto>();
+
+        [JsonPropertyName("exactACL")]
+        public bool ExactACL { get; set; } = true;
     }
 }
