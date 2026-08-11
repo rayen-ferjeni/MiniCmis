@@ -1,0 +1,149 @@
+﻿@page "/explorer"
+@using MiniCmis.Domain.Models.Dto
+@inject CmisWorkbench.Services.CmisExplorerService ExplorerService
+
+<h3>Explorateur CMIS</h3>
+
+<div class="mb-3">
+    <label class="form-label">Object ID du dossier :</label>
+    <div class="input-group">
+        <input class="form-control" @bind="currentFolderId" />
+        <button class="btn btn-primary" @onclick="LoadFolder" disabled="@isLoading">
+            @(isLoading ? "Chargement..." : "Ouvrir")
+        </button>
+        <button class="btn btn-secondary" @onclick="GoToParent">Remonter (parent)</button>
+    </div>
+</div>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (children != null)
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Nom</th>
+                <th>Type</th>
+                <th>Object ID</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in children)
+            {
+                <tr>
+                    <td>@item.Properties.Name</td>
+                    <td><span class="badge bg-secondary">@item.Properties.ObjectTypeId</span></td>
+                    <td><code class="small">@item.Properties.ObjectId</code></td>
+                    <td>
+                        @if (item.Properties.ObjectTypeId == "cmis:folder")
+                        {
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => OpenFolder(item.Properties.ObjectId)">Ouvrir</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteItem(item.Properties.ObjectId, true)">Supprimer (tout)</button>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-success" href="@GetContentUrl(item.Properties.ObjectId)" target="_blank">Télécharger</a>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteItem(item.Properties.ObjectId, false)">Supprimer</button>
+                        }
+                        <button class="btn btn-sm btn-outline-warning" @onclick="() => StartRename(item.Properties.ObjectId, item.Properties.Name)">Renommer</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!children.Any())
+    {
+        <div class="alert alert-info">Ce dossier est vide.</div>
+    }
+}
+
+@if (renamingId != null)
+{
+    <div class="card p-3 mt-3" style="max-width: 400px;">
+        <label class="form-label">Nouveau nom pour @renamingOldName :</label>
+        <input class="form-control mb-2" @bind="renameValue" />
+        <button class="btn btn-success" @onclick="ConfirmRename">Confirmer</button>
+        <button class="btn btn-link" @onclick="() => renamingId = null">Annuler</button>
+    </div>
+}
+
+@code {
+    private string currentFolderId = "folder-root";
+    private List<CmisObjectResult>? children;
+    private bool isLoading = false;
+    private string? errorMessage;
+
+    private string? renamingId;
+    private string renamingOldName = "";
+    private string renameValue = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadFolder();
+    }
+
+    private async Task LoadFolder()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            children = await ExplorerService.GetChildrenAsync(currentFolderId);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Erreur : {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task OpenFolder(string objectId)
+    {
+        currentFolderId = objectId;
+        await LoadFolder();
+    }
+
+    private async Task GoToParent()
+    {
+        var parents = await ExplorerService.GetParentsAsync(currentFolderId);
+        if (parents.Any())
+        {
+            currentFolderId = parents.First().Properties.ObjectId;
+            await LoadFolder();
+        }
+    }
+
+    private void StartRename(string objectId, string currentName)
+    {
+        renamingId = objectId;
+        renamingOldName = currentName;
+        renameValue = currentName;
+    }
+
+    private async Task ConfirmRename()
+    {
+        if (renamingId == null) return;
+        await ExplorerService.UpdateNameAsync(renamingId, renameValue);
+        renamingId = null;
+        await LoadFolder();
+    }
+
+    private async Task DeleteItem(string objectId, bool tree)
+    {
+        await ExplorerService.DeleteAsync(objectId, tree);
+        await LoadFolder();
+    }
+
+    private string GetContentUrl(string objectId)
+    {
+        return $"https://localhost:7223/root?objectId={objectId}&cmisselector=content";
+    }
+}

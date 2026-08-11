@@ -1,0 +1,65 @@
+﻿@page "/types-list"
+@inject CmisWorkbench.Services.CmisTypesList TypesService
+
+<h3>Liste des types</h3>
+
+<div class="mb-3">
+    <label class="form-label">Type parent :</label>
+    <div class="input-group" style="max-width: 500px;">
+        <input class="form-control" @bind="parentTypeId" placeholder="cmis:document" />
+        <button class="btn btn-primary" @onclick="LoadTypes" disabled="@isLoading">
+            @(isLoading ? "Chargement..." : "Charger")
+        </button>
+    </div>
+    <div class="form-text">Essaie <code>cmis:document</code> ou <code>cmis:folder</code></div>
+</div>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (types != null)
+{
+    @if (types.Any())
+    {
+        <ul class="list-group" style="max-width: 500px;">
+            @foreach (var t in types)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <code>@t</code>
+                    <a class="btn btn-sm btn-outline-secondary" href="@($"type-definition?id={t}")">Voir la définition</a>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="alert alert-info">Aucun sous-type trouvé pour ce parent.</div>
+    }
+}
+
+@code {
+    private string parentTypeId = "cmis:document";
+    private List<string>? types;
+    private bool isLoading = false;
+    private string? errorMessage;
+
+    private async Task LoadTypes()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            types = await TypesService.GetTypeChildrenAsync(parentTypeId);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Erreur : {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

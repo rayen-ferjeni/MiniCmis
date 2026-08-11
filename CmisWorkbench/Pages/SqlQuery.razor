@@ -1,39 +1,112 @@
 ﻿@page "/sql-query"
+@using MiniCmis.Domain.Models.Dto
 @inject CmisWorkbench.Services.CmisService QueryService
-<h3> executer une requete sql</h3>
+
+<h3>Exécuter une requête SQL</h3>
+
 <div class="mb-3">
     <label class="form-label">Requête SQL :</label>
-    <textarea class="form-control" rows="4" @bind="sqlStatement" placeholder="SELECT * FROM Contract WHERE Amount > 1000"> </textarea>
+    <textarea class="form-control" rows="4" @bind="sqlStatement" placeholder="SELECT * FROM Contract WHERE Amount > 1000"></textarea>
 </div>
+
 <button class="btn btn-primary mb-3" @onclick="RunQuery" disabled="@isLoading">
     @(isLoading ? "Exécution..." : "Exécuter")
 </button>
-@if (!string.IsNullOrEmpty(jsonResult))
+
+@if (errorMessage != null)
 {
-    <h4>Résultat :</h4>
-    <pre class="bg-dark text-light p-3 rounded"><code>@jsonResult</code></pre>
+    <div class="alert alert-danger mb-3">@errorMessage</div>
 }
+
+@if (jsonResult != null)
+{
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="mb-0">Résultats (@jsonResult.Results.Count lignes)</h4>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="() => showJson = !showJson">
+            @(showJson ? "Masquer JSON" : "Voir JSON brut")
+        </button>
+    </div>
+
+    @if (jsonResult.Results.Any())
+    {
+        var columns = jsonResult.Results
+            .SelectMany(r => r.Properties.Keys)
+            .Distinct()
+            .ToList();
+
+        <div class="table-responsive border rounded mb-3" style="max-height: 500px; overflow-y: auto;">
+            <table class="table table-striped table-hover table-bordered table-sm mb-0 align-middle">
+                <thead class="table-light sticky-top" style="z-index: 1;">
+                    <tr>
+                        <th scope="col" class="text-center" style="width: 50px;">#</th>
+                        @foreach (var col in columns)
+                        {
+                            <th scope="col">@col</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < jsonResult.Results.Count; i++)
+                    {
+                        var row = jsonResult.Results[i];
+                        <tr>
+                            <td class="text-center text-muted fw-bold">@(i + 1)</td>
+                            @foreach (var col in columns)
+                            {
+                                <td>
+                                    @if (row.Properties.TryGetValue(col, out var prop) && prop?.Value != null)
+                                    {
+                                        <span>@prop.Value.ToString()</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small"><em>null</em></span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Aucun résultat trouvé.</div>
+    }
+
+    @if (showJson)
+    {
+        <pre class="bg-dark text-light p-3 rounded mt-3"><code>@System.Text.Json.JsonSerializer.Serialize(jsonResult, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</code></pre>
+    }
+}
+
 @code {
     private string sqlStatement = "";
-    private string jsonResult = "";
+    private QueryResult? jsonResult;
     private bool isLoading = false;
+    private bool showJson = false;
+    private string? errorMessage;
+
     private async Task RunQuery()
     {
         if (string.IsNullOrWhiteSpace(sqlStatement)) return;
+
         isLoading = true;
+        errorMessage = null;
+        jsonResult = null;
+
         try
         {
-            jsonResult = await QueryService.ExecuteQueryRawAsync(sqlStatement);
+            jsonResult = await QueryService.ExecuteQueryAsync(sqlStatement);
         }
         catch (System.Exception ex)
         {
-            jsonResult = $"Erreur : {ex.Message}";
+            errorMessage = $"Erreur lors de l'exécution : {ex.Message}";
         }
         finally
         {
             isLoading = false;
         }
-
     }
-
 }

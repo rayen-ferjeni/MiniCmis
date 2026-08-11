@@ -17,14 +17,14 @@ namespace CmisWorkbench.Services
             _httpClient = httpClient;
         }
 
-        /// <summary>Exécute la requête et renvoie la réponse désérialisée.</summary>
+       
         public async Task<QueryResult?> ExecuteQueryAsync(string query)
         {
             var json = await ExecuteQueryRawAsync(query);
             return JsonSerializer.Deserialize<QueryResult>(json);
         }
 
-        /// <summary>Exécute la requête et renvoie le JSON brut, remis en forme pour l'affichage.</summary>
+      
         public async Task<string> ExecuteQueryRawAsync(string query)
         {
             var content = new FormUrlEncodedContent(new[]
@@ -44,6 +44,11 @@ namespace CmisWorkbench.Services
             {
                 return json;
             }
+        }
+
+        internal async Task<TypeDefinitionDto?> GetTypeDefinitionAsync(string typeId)
+        {
+            throw new NotImplementedException();
         }
     }
 }

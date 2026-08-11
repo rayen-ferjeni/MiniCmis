@@ -3,9 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace MiniCmis.Domain.Models.Dto
 {
-    /// <summary>
-    /// Réponse d'une requête CMIS (browser binding) : { results, hasMoreItems, numItems }.
-    /// </summary>
     public class QueryResult
     {
         [JsonPropertyName("results")]
@@ -16,11 +13,7 @@ namespace MiniCmis.Domain.Models.Dto
 
         [JsonPropertyName("numItems")]
         public int NumItems { get; set; }
-    }
-
-    /// <summary>
-    /// Une ligne de résultat : le dictionnaire des propriétés indexé par identifiant de propriété.
-    /// </summary>
+    }   
     public class CmisQueryRow
     {
         [JsonPropertyName("properties")]

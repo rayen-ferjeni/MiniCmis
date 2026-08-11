@@ -1,0 +1,114 @@
+﻿@page "/type-definition"
+@using MiniCmis.Domain.Models.Dto
+@inject CmisWorkbench.Services.CmisTypesList TypesService
+
+<h3>Définition d'un type</h3>
+
+<div class="mb-3">
+    <label class="form-label">Type ID :</label>
+    <div class="input-group">
+        <input class="form-control" @bind="typeId" placeholder="Contract, cmis:document, cmis:folder..." />
+        <button class="btn btn-primary" @onclick="LoadType" disabled="@isLoading">
+            @(isLoading ? "Chargement..." : "Charger")
+        </button>
+    </div>
+</div>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (result != null)
+{
+    <h4>Type : @result.Id <small class="text-muted">(@result.DisplayName)</small></h4>
+
+    <table class="table table-sm table-bordered mb-4" style="max-width: 500px;">
+        <tbody>
+            <tr><th>Base Type</th><td>@result.BaseId</td></tr>
+            <tr><th>Parent</th><td>@(result.ParentId ?? "—")</td></tr>
+            <tr><th>Créable</th><td>@result.Creatable</td></tr>
+            <tr><th>Cherchable</th><td>@result.Queryable</td></tr>
+        </tbody>
+    </table>
+
+    @if (result.PropertyDefinitions.Any())
+    {
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom du champ</th>
+                    <th>Type de donnée</th>
+                    <th>Cardinalité</th>
+                    <th>Obligatoire</th>
+                    <th>Cherchable (query)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var prop in result.PropertyDefinitions)
+                {
+                    <tr>
+                        <td><code>@prop.Key</code></td>
+                        <td>@prop.Value.PropertyType</td>
+                        <td>@prop.Value.Cardinality</td>
+                        <td>
+                            @if (prop.Value.Required)
+                            {
+                                <span class="badge bg-danger">Oui</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Non</span>
+                            }
+                        </td>
+                        <td>
+                            @if (prop.Value.Queryable)
+                            {
+                                <span class="badge bg-success">Oui</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Non</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">Ce type n'a aucune propriété définie.</div>
+    }
+}
+
+@code {
+    private string typeId = "Contract";
+    private TypeDefinitionDto? result;
+    private bool isLoading = false;
+    private string? errorMessage;
+
+    private async Task LoadType()
+    {
+        if (string.IsNullOrWhiteSpace(typeId)) return;
+
+        isLoading = true;
+        errorMessage = null;
+        result = null;
+
+        try
+        {
+            result = await TypesService.GetTypeDefinitionAsync(typeId);
+            if (result == null)
+                errorMessage = "Type introuvable.";
+        }
+        catch (System.Exception ex)
+        {
+            errorMessage = $"Erreur : {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

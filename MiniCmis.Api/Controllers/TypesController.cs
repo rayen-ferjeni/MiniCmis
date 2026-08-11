@@ -43,17 +43,37 @@ public class TypesController : ControllerBase
         if (type == null)
             return NotFound(new CmisErrorDto { Exception = "objectNotFound", Message = $"Type '{typeId}' introuvable" });
 
-        var props = type.PropertyDefinitions.ToDictionary(
-            p => p.LocalName,
-            p => new CmisPropertyDto
+        var allProps = new Dictionary<string, CmisPropertyDto>();
+        var current = type;
+        while (current != null)
+        {
+            var withProps = _db.ObjectTypes.Include(t => t.PropertyDefinitions).First(t => t.Id == current.Id);
+            foreach (var p in withProps.PropertyDefinitions)
             {
-                Id = p.Id,
-                PropertyType = p.DataType,
-                Cardinality = p.Cardinality,
-                Required = p.Required,
-                Queryable = p.Queryable
-            });
+                if (!allProps.ContainsKey(p.LocalName))
+                    allProps[p.LocalName] = new CmisPropertyDto
+                    {
+                        Id = p.Id,
+                        PropertyType = p.DataType,
+                        Cardinality = p.Cardinality,
+                        Required = p.Required,
+                        Queryable = p.Queryable
+                    };
+            }
+            current = current.ParentTypeId == null ? null : _db.ObjectTypes.FirstOrDefault(t => t.Id == current.ParentTypeId);
+        }
 
-        return Ok(new TypeDefinitionDto { Id = type.Id, PropertyDefinitions = props });
+        var result = new TypeDefinitionDto
+        {
+            Id = type.Id,
+            BaseId = type.BaseType,
+            ParentId = type.ParentTypeId,
+            LocalName = type.Id,
+            DisplayName = type.DisplayName,
+            QueryName = type.Id,
+            PropertyDefinitions = allProps
+        };
+
+        return Ok(result);
     }
 }

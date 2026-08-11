@@ -83,9 +83,9 @@ public class ObjectsController : ControllerBase
             return NotFound(new CmisErrorDto { Exception = "objectNotFound", Message = $"Contenu introuvable pour '{id}'" });
 
         var bytes = System.IO.File.ReadAllBytes(obj.ContentStreamRef);
-        return File(bytes, obj.MimeType ?? "application/octet-stream", obj.Name);
+        var mimeType = string.IsNullOrWhiteSpace(obj.MimeType) ? "application/octet-stream" : obj.MimeType;
+        return File(bytes, mimeType, obj.Name);
     }
-
     private IActionResult CreateFolder(string? parentFolderId, string[] propertyId, string[] propertyValue)
     {
         var props = ToDict(propertyId, propertyValue);
