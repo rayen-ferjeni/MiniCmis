@@ -22,10 +22,7 @@ public class QueryController : ControllerBase
         _db = db;
     }
 
-    /// <summary>
-    /// Exécute une requête CMIS QL et renvoie le résultat au format browser binding :
-    /// { "results": [ { "properties": { ... }, "exactACL": true } ], "hasMoreItems": false, "numItems": n }.
-    /// </summary>
+    
     [HttpPost]
     public IActionResult Query(
         [FromForm] string statement,
@@ -55,7 +52,7 @@ public class QueryController : ControllerBase
                 return BadRequest(new CmisErrorDto { Exception = "invalidArgument", Message = $"Propriété '{name}' inconnue pour '{typeId}'" });
         }
 
-        // Une requête sur un type porte aussi sur ses sous-types.
+    
         var queriedTypeIds = mapper.GetTypeAndDescendants(typeId);
 
         var candidates = _db.CmisObjects.AsNoTracking()
@@ -108,7 +105,7 @@ public class QueryController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>Retrouve l'identifiant exact du type (comparaison insensible à la casse).</summary>
+   
     private string? ResolveTypeId(string requestedTypeId)
     {
         var lowered = requestedTypeId.ToLowerInvariant();
@@ -120,14 +117,14 @@ public class QueryController : ControllerBase
 
         if (registered != null) return registered;
 
-        // Tolère un type non déclaré dans ObjectTypes mais porté par des objets existants.
+       
         return _db.CmisObjects.AsNoTracking()
             .Where(o => o.TypeId.ToLower() == lowered)
             .Select(o => o.TypeId)
             .FirstOrDefault();
     }
 
-    /// <summary>Restreint le dictionnaire aux colonnes du SELECT (tout est renvoyé pour « SELECT * »).</summary>
+    
     private static Dictionary<string, CmisFullPropertyDto> Project(
         Dictionary<string, CmisFullPropertyDto> properties,
         IReadOnlyList<string> selectedColumns)
@@ -156,7 +153,7 @@ public class QueryController : ControllerBase
         if (condition.Operator == QueryOperator.IsNotNull) return actual != null;
         if (actual == null) return false;
 
-        // Une propriété multi-valuée satisfait la condition dès qu'une de ses valeurs la satisfait.
+       
         if (actual is System.Collections.IEnumerable collection && actual is not string)
         {
             var items = collection.Cast<object?>().ToList();
@@ -211,7 +208,7 @@ public class QueryController : ControllerBase
         };
     }
 
-    /// <summary>Traduit un motif SQL LIKE (% et _) en expression régulière ancrée.</summary>
+    
     private static string LikeToRegex(string pattern)
     {
         var regex = new System.Text.StringBuilder("^");
@@ -247,7 +244,7 @@ public class QueryController : ControllerBase
     {
         if (decimal.TryParse(raw, NumberStyles.Float, Inv, out value)) return true;
 
-        // Les dates sont comparées sur leur valeur epoch : « ... > '2026-01-01' » reste possible.
+      
         if (propertyType == "datetime")
         {
             var epoch = CmisPropertyMapper.ToEpochMillisOrNull(raw);
@@ -262,7 +259,7 @@ public class QueryController : ControllerBase
         return false;
     }
 
-    /// <summary>Ordonne les valeurs de propriété : nulls d'abord, puis comparaison numérique ou ordinale.</summary>
+   
     private sealed class PropertyValueComparer : IComparer<object?>
     {
         public int Compare(object? x, object? y)

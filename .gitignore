@@ -401,3 +401,6 @@ FodyWeavers.xsd
 *.sln.iml
 MiniCmis.Api/uploads/*
 !MiniCmis.Api/uploads/.gitkeep
+
+.env
+**/.env

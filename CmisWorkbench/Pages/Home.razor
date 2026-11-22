@@ -1,123 +1,244 @@
 ﻿@page "/"
 
-<div class="mb-4">
-    <h1 class="display-6 fw-bold mb-1">CmisWorkbench</h1>
-    <p class="text-muted">Interface de gestion pour votre serveur MiniCMIS — 11 endpoints, conformes au protocole CMIS Browser Binding.</p>
-</div>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-center border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="display-6 fw-bold text-primary">11</div>
-                <div class="text-muted small">Endpoints CMIS</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="display-6 fw-bold text-success">4</div>
-                <div class="text-muted small">Tables (modèle EAV)</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="display-6 fw-bold text-warning">C#</div>
-                <div class="text-muted small">ASP.NET Core + Blazor</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="display-6 fw-bold text-info">PostgreSQL</div>
-                <div class="text-muted small">Base de données</div>
-            </div>
-        </div>
+<div class="hero">
+    <div class="hero-content">
+        <span class="hero-badge">Plateforme de gestion documentaire</span>
+        <h1 class="hero-title">CmisWorkbench</h1>
+        <p class="hero-subtitle">
+            Interface d'administration pour votre serveur MiniCMIS.
+            Naviguez, créez et recherchez vos documents en toute simplicité.
+        </p>
     </div>
 </div>
 
-<h5 class="mb-3">Navigation rapide</h5>
+<div class="section-header">
+    <h5 class="section-title">Navigation rapide</h5>
+    <p class="section-subtitle">Accédez directement aux fonctionnalités principales</p>
+</div>
 
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge bg-primary me-2">01</span>
-                    <h6 class="card-title mb-0">Explorer</h6>
-                </div>
-                <p class="card-text small text-muted">Naviguer dans l'arborescence, créer, renommer, déplacer et supprimer des dossiers et documents.</p>
-                <a href="explorer" class="btn btn-sm btn-outline-primary">Ouvrir l'explorateur</a>
+<div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+        <a href="explorer" class="feature-card feature-card--primary">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M9.828 4a3 3 0 0 1-2.12-.879l-.83-.828A1 1 0 0 0 6.173 2H2.5a1 1 0 0 0-1 .981L1.546 4h-1L.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3v1z" />
+                    <path d="M13.81 4H2.19a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4M2.19 3A2 2 0 0 0 .198 5.181l.637 7A2 2 0 0 0 2.826 14h10.348a2 2 0 0 0 1.991-1.819l.637-7A2 2 0 0 0 13.81 3z" />
+                </svg>
             </div>
-        </div>
+            <div class="feature-body">
+                <h6 class="feature-title">Explorer</h6>
+                <p class="feature-text">Naviguez dans l'arborescence, renommez, déplacez et supprimez vos dossiers et documents.</p>
+            </div>
+            <span class="feature-arrow">→</span>
+        </a>
     </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge bg-success me-2">02</span>
-                    <h6 class="card-title mb-0">Créer</h6>
-                </div>
-                <p class="card-text small text-muted">Créer un nouveau dossier ou uploader un document, avec ses propriétés métier associées.</p>
-                <a href="create" class="btn btn-sm btn-outline-success">Créer un objet</a>
+    <div class="col-md-6 col-lg-4">
+        <a href="create" class="feature-card feature-card--success">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M6 12v-2h2v2h2v2H8v2H6v-2H4v-2z" />
+                    <path d="M9.828 4a3 3 0 0 1-2.12-.879l-.83-.828A1 1 0 0 0 6.173 2H2.5a1 1 0 0 0-1 .981L1.5 3v10a1 1 0 0 0 1 1h4v1h-4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3H14a2 2 0 0 1 2 2v3h-1V5a1 1 0 0 0-1-1z" />
+                </svg>
             </div>
-        </div>
+            <div class="feature-body">
+                <h6 class="feature-title">Créer</h6>
+                <p class="feature-text">Ajoutez un nouveau dossier ou document, avec ses propriétés associées.</p>
+            </div>
+            <span class="feature-arrow">→</span>
+        </a>
     </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge bg-secondary me-2">03</span>
-                    <h6 class="card-title mb-0">Types List</h6>
-                </div>
-                <p class="card-text small text-muted">Consulter le catalogue des types de documents déclarés dans le système.</p>
-                <a href="types-list" class="btn btn-sm btn-outline-secondary">Voir les types</a>
+    <div class="col-md-6 col-lg-4">
+        <a href="types-list" class="feature-card feature-card--neutral">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1H2zm0 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1H2zm0 4h12v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
+                </svg>
             </div>
-        </div>
+            <div class="feature-body">
+                <h6 class="feature-title">Types List</h6>
+                <p class="feature-text">Consultez le catalogue complet des types de documents disponibles.</p>
+            </div>
+            <span class="feature-arrow">→</span>
+        </a>
     </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge bg-warning text-dark me-2">04</span>
-                    <h6 class="card-title mb-0">Type Definition</h6>
-                </div>
-                <p class="card-text small text-muted">Inspecter les propriétés d'un type précis : champs, obligatoires, cherchables.</p>
-                <a href="type-definition" class="btn btn-sm btn-outline-warning">Voir une définition</a>
+    <div class="col-md-6 col-lg-4">
+        <a href="type-definition" class="feature-card feature-card--warning">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8.5 6.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM8 8a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1v-1H8V9h1V8z" />
+                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8" />
+                </svg>
             </div>
-        </div>
+            <div class="feature-body">
+                <h6 class="feature-title">Type Definition</h6>
+                <p class="feature-text">Inspectez les propriétés d'un type : champs obligatoires et cherchables.</p>
+            </div>
+            <span class="feature-arrow">→</span>
+        </a>
     </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge bg-info text-dark me-2">05</span>
-                    <h6 class="card-title mb-0">Requête SQL</h6>
-                </div>
-                <p class="card-text small text-muted">Exécuter des recherches CMIS-SQL avec conditions multiples (AND) sur les documents.</p>
-                <a href="sql-query" class="btn btn-sm btn-outline-info">Lancer une requête</a>
+    <div class="col-md-6 col-lg-4">
+        <a href="sql-query" class="feature-card feature-card--info">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M13 2.5a.5.5 0 0 1 .5.5v.5H2V3a.5.5 0 0 1 .5-.5zM2 13.5V4h11v9.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5M0 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10.5A1.5 1.5 0 0 1 12.5 15h-10A1.5 1.5 0 0 1 1 13.5z" />
+                </svg>
             </div>
-        </div>
+            <div class="feature-body">
+                <h6 class="feature-title">Requête SQL</h6>
+                <p class="feature-text">Lancez des recherches CMIS-SQL avec conditions multiples sur vos documents.</p>
+            </div>
+            <span class="feature-arrow">→</span>
+        </a>
     </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm bg-light">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge bg-dark me-2">API</span>
-                    <h6 class="card-title mb-0">Serveur</h6>
-                </div>
-                <p class="card-text small text-muted">MiniCmis.Api tourne sur :</p>
-                <code class="small">https://localhost:7223</code>
+    <div class="col-md-6 col-lg-4">
+        <div class="feature-card feature-card--status">
+            <div class="feature-icon feature-icon--status">
+                <span class="status-dot"></span>
+            </div>
+            <div class="feature-body">
+                <h6 class="feature-title">Statut du serveur</h6>
+                <p class="feature-text">Connecté et opérationnel</p>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    .hero {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        border-radius: 20px;
+        padding: 3rem 2.5rem;
+        margin-bottom: 2.5rem;
+        color: #fff;
+        box-shadow: 0 20px 40px -12px rgba(79, 70, 229, 0.35);
+    }
+
+    .hero-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.18);
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-bottom: 1rem;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.6rem;
+        letter-spacing: -0.02em;
+    }
+
+    .hero-subtitle {
+        font-size: 1.05rem;
+        max-width: 640px;
+        opacity: 0.92;
+        margin-bottom: 0;
+        line-height: 1.55;
+    }
+
+    .section-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.15rem;
+        margin-bottom: 0.2rem;
+        color: #1f2937;
+    }
+
+    .section-subtitle {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+
+    .feature-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        background: #fff;
+        border: 1px solid #eef0f4;
+        border-radius: 16px;
+        padding: 1.4rem;
+        height: 100%;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        position: relative;
+    }
+
+    a.feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 30px -14px rgba(17, 24, 39, 0.18);
+        border-color: transparent;
+    }
+
+    .feature-icon {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .feature-card--primary .feature-icon { background: #eef2ff; color: #4f46e5; }
+    .feature-card--success .feature-icon { background: #ecfdf5; color: #059669; }
+    .feature-card--neutral .feature-icon { background: #f3f4f6; color: #4b5563; }
+    .feature-card--warning .feature-icon { background: #fffbeb; color: #d97706; }
+    .feature-card--info .feature-icon    { background: #eff6ff; color: #2563eb; }
+    .feature-card--status .feature-icon--status { background: #ecfdf5; }
+
+    .feature-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .feature-title {
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        color: #111827;
+    }
+
+    .feature-text {
+        font-size: 0.86rem;
+        color: #6b7280;
+        margin-bottom: 0;
+        line-height: 1.45;
+    }
+
+    .feature-arrow {
+        align-self: center;
+        font-size: 1.1rem;
+        color: #c7cad1;
+        transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    a.feature-card:hover .feature-arrow {
+        transform: translateX(4px);
+        color: #4f46e5;
+    }
+
+    .feature-card--status {
+        cursor: default;
+        background: #fafafa;
+    }
+
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+    }
+</style>

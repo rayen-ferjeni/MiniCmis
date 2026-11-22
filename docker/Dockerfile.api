@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copier d'abord les .csproj (cache Docker pour dotnet restore)
+COPY MiniCmis.Domain/MiniCmis.Domain.csproj MiniCmis.Domain/
+COPY MiniCmis.Api/MiniCmis.Api.csproj       MiniCmis.Api/
+RUN dotnet restore MiniCmis.Api/MiniCmis.Api.csproj
+
+# Puis le code source
+COPY MiniCmis.Domain/ MiniCmis.Domain/
+COPY MiniCmis.Api/    MiniCmis.Api/
+RUN dotnet publish MiniCmis.Api/MiniCmis.Api.csproj -c Release -o /app/publish --no-restore
+
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app/publish .
+
+# Dossier où l'API stocke les fichiers uploadés (monter un volume dessus)
+RUN mkdir -p /app/storage
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "MiniCmis.Api.dll"]

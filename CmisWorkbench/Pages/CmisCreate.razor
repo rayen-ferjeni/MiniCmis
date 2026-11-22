@@ -1,49 +1,65 @@
 ﻿@page "/create"
 @inject CmisWorkbench.Services.CmisCreateService CreateService
 
-<h3>Créer un dossier ou un document</h3>
-
-<div class="mb-3">
-    <label class="form-label">Dossier parent (Object ID) :</label>
-    <input class="form-control" @bind="parentId" placeholder="folder-root" />
+<div class="mb-4">
+    <span class="catalog-code">NEW</span>
+    <h3 class="mb-1">Créer un objet</h3>
+    <p class="mb-0">Ajouter un nouveau dossier ou déposer un document dans le dépôt.</p>
 </div>
 
-<div class="mb-3">
-    <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="createType" checked="@(mode == "folder")" @onchange="@(() => mode = "folder")" />
-        <label class="form-check-label">Dossier</label>
-    </div>
-    <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="createType" checked="@(mode == "document")" @onchange="@(() => mode = "document")" />
-        <label class="form-check-label">Document</label>
+<div class="card" style="max-width: 640px;">
+    <div class="card-body p-4">
+
+        <div class="mb-3">
+            <label class="form-label">Dossier parent</label>
+            <input class="form-control font-mono" @bind="parentId" placeholder="folder-root" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Type d'objet</label>
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="createType" id="modeFolder" autocomplete="off" checked="@(mode == "folder")" @onchange="@(() => mode = "folder")" />
+                <label class="btn btn-outline-secondary" for="modeFolder">Dossier</label>
+
+                <input type="radio" class="btn-check" name="createType" id="modeDocument" autocomplete="off" checked="@(mode == "document")" @onchange="@(() => mode = "document")" />
+                <label class="btn btn-outline-secondary" for="modeDocument">Document</label>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input class="form-control" @bind="name" placeholder="@(mode == "folder" ? "MonDossier" : "contrat.pdf")" />
+        </div>
+
+        @if (mode == "document")
+        {
+            <div class="mb-3">
+                <label class="form-label">Type CMIS</label>
+                <input class="form-control font-mono" @bind="typeId" placeholder="Contract" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Fichier</label>
+                <InputFile OnChange="OnFileSelected" class="form-control" />
+                @if (!string.IsNullOrEmpty(fileName))
+                {
+                    <div class="form-text">Sélectionné : <span class="font-mono">@fileName</span></div>
+                }
+            </div>
+        }
+
+        <button class="btn btn-primary w-100 mt-2" @onclick="Create" disabled="@isLoading">
+            @(isLoading ? "Création en cours..." : mode == "folder" ? "Créer le dossier" : "Déposer le document")
+        </button>
     </div>
 </div>
-
-<div class="mb-3">
-    <label class="form-label">Nom :</label>
-    <input class="form-control" @bind="name" placeholder="MonDossier ou contrat.pdf" />
-</div>
-
-@if (mode == "document")
-{
-    <div class="mb-3">
-        <label class="form-label">Type de document :</label>
-        <input class="form-control" @bind="typeId" placeholder="Contract" />
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Fichier :</label>
-        <InputFile OnChange="OnFileSelected" class="form-control" />
-    </div>
-}
-
-<button class="btn btn-success" @onclick="Create" disabled="@isLoading">
-    @(isLoading ? "Création..." : "Créer")
-</button>
 
 @if (resultMessage != null)
 {
-    <div class="alert alert-info mt-3">@resultMessage</div>
+    <div class="alert alert-info mt-3" style="max-width: 640px;">
+        <div class="small text-uppercase mb-1" style="letter-spacing:0.05em; font-size:0.7rem;">Réponse du serveur</div>
+        <code class="d-block small" style="white-space: pre-wrap;">@resultMessage</code>
+    </div>
 }
 
 @code {

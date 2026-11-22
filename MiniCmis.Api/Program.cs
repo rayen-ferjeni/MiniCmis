@@ -28,6 +28,9 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<MiniCmisDbContext>();
 
+    var created = db.Database.EnsureCreated();
+    Console.WriteLine($"### EnsureCreated => {created}");
+
     if (!db.ObjectTypes.Any())
     {
         var docType = new ObjectType { Id = "cmis:document", BaseType = "cmis:document", ParentTypeId = null, DisplayName = "Document" };
@@ -41,7 +44,6 @@ using (var scope = app.Services.CreateScope())
             new PropertyDefinition { Id = "Contract_Amount", TypeId = "Contract", LocalName = "Amount", DataType = "decimal", Cardinality = "single", Updatability = "readwrite", Required = true, Queryable = true }
         );
 
-       
         db.SaveChanges();
     }
 }

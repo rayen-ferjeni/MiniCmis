@@ -2,75 +2,271 @@
 @using MiniCmis.Domain.Models.Dto
 @inject CmisWorkbench.Services.CmisExplorerService ExplorerService
 
-<h3>Explorateur CMIS</h3>
+<div class="page-header mb-4">
+    <span class="catalog-code">EXP</span>
+    <h3 class="page-title">Explorateur</h3>
+    <p class="page-subtitle">Naviguer dans l'arborescence, gérer les dossiers et documents du dépôt.</p>
+</div>
 
-<div class="mb-3">
-    <label class="form-label">Object ID du dossier :</label>
+<div class="toolbar-card mb-4">
+    <label class="toolbar-label">Dossier courant</label>
     <div class="input-group">
-        <input class="form-control" @bind="currentFolderId" />
+        <span class="input-group-text toolbar-prefix">objectId</span>
+        <input class="form-control font-mono" @bind="currentFolderId" placeholder="folder-root" />
         <button class="btn btn-primary" @onclick="LoadFolder" disabled="@isLoading">
-            @(isLoading ? "Chargement..." : "Ouvrir")
+            @if (isLoading)
+            {
+                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                <span>Chargement…</span>
+            }
+            else
+            {
+                <span>Ouvrir</span>
+            }
         </button>
-        <button class="btn btn-secondary" @onclick="GoToParent">Remonter (parent)</button>
+        <button class="btn btn-outline-secondary" @onclick="GoToParent" title="Remonter au dossier parent">
+            ↑ Parent
+        </button>
     </div>
 </div>
 
 @if (errorMessage != null)
 {
-    <div class="alert alert-danger">@errorMessage</div>
+    <div class="alert alert-danger d-flex align-items-center gap-2">
+        <span>⚠️</span>
+        <span>@errorMessage</span>
+    </div>
 }
 
 @if (children != null)
 {
-    <table class="table table-bordered table-striped">
-        <thead class="table-light">
-            <tr>
-                <th>Nom</th>
-                <th>Type</th>
-                <th>Object ID</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in children)
-            {
-                <tr>
-                    <td>@item.Properties.Name</td>
-                    <td><span class="badge bg-secondary">@item.Properties.ObjectTypeId</span></td>
-                    <td><code class="small">@item.Properties.ObjectId</code></td>
-                    <td>
-                        @if (item.Properties.ObjectTypeId == "cmis:folder")
-                        {
-                            <button class="btn btn-sm btn-outline-primary" @onclick="() => OpenFolder(item.Properties.ObjectId)">Ouvrir</button>
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteItem(item.Properties.ObjectId, true)">Supprimer (tout)</button>
-                        }
-                        else
-                        {
-                            <a class="btn btn-sm btn-outline-success" href="@GetContentUrl(item.Properties.ObjectId)" target="_blank">Télécharger</a>
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteItem(item.Properties.ObjectId, false)">Supprimer</button>
-                        }
-                        <button class="btn btn-sm btn-outline-warning" @onclick="() => StartRename(item.Properties.ObjectId, item.Properties.Name)">Renommer</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
-    @if (!children.Any())
+    @if (children.Any())
     {
-        <div class="alert alert-info">Ce dossier est vide.</div>
+        <div class="table-card">
+            <table class="table explorer-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Type</th>
+                        <th>Object ID</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in children)
+                    {
+                        var isFolder = item.Properties.ObjectTypeId == "cmis:folder";
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="item-icon @(isFolder ? "item-icon--folder" : "item-icon--file")">
+                                        @(isFolder ? "📁" : "📄")
+                                    </span>
+                                    <span class="fw-medium">@item.Properties.Name</span>
+                                </div>
+                            </td>
+                            <td><span class="type-stamp">@item.Properties.ObjectTypeId</span></td>
+                            <td><code class="object-id">@item.Properties.ObjectId</code></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                    @if (isFolder)
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary" @onclick="() => OpenFolder(item.Properties.ObjectId)">Ouvrir</button>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-sm btn-outline-success" href="@GetContentUrl(item.Properties.ObjectId)" target="_blank">Télécharger</a>
+                                    }
+                                    <button class="btn btn-sm btn-outline-warning" @onclick="() => StartRename(item.Properties.ObjectId, item.Properties.Name)">Renommer</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteItem(item.Properties.ObjectId, isFolder)">Supprimer</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">🗂️</div>
+            <p class="mb-0">Ce dossier est vide.</p>
+        </div>
     }
 }
 
 @if (renamingId != null)
 {
-    <div class="card p-3 mt-3" style="max-width: 400px;">
-        <label class="form-label">Nouveau nom pour @renamingOldName :</label>
-        <input class="form-control mb-2" @bind="renameValue" />
-        <button class="btn btn-success" @onclick="ConfirmRename">Confirmer</button>
-        <button class="btn btn-link" @onclick="() => renamingId = null">Annuler</button>
+    <div class="rename-card">
+        <div class="rename-label">Renommer</div>
+        <div class="mb-2 small text-muted">Nom actuel : <span class="font-mono">@renamingOldName</span></div>
+        <input class="form-control mb-3" @bind="renameValue" />
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm" @onclick="ConfirmRename">Confirmer</button>
+            <button class="btn btn-outline-secondary btn-sm" @onclick="() => renamingId = null">Annuler</button>
+        </div>
     </div>
 }
+
+<style>
+    .page-header {
+        position: relative;
+    }
+
+    .catalog-code {
+        display: inline-block;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-weight: 700;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        padding: 0.2rem 0.55rem;
+        border-radius: 6px;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-title {
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 0.25rem;
+    }
+
+    .page-subtitle {
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+    .toolbar-card {
+        background: #fff;
+        border: 1px solid #eef0f4;
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+        box-shadow: 0 4px 14px -8px rgba(17, 24, 39, 0.08);
+    }
+
+    .toolbar-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.4rem;
+    }
+
+    .toolbar-prefix {
+        background: #f9fafb;
+        border-color: #e5e7eb;
+        color: #9ca3af;
+        font-size: 0.8rem;
+    }
+
+    .font-mono {
+        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    .table-card {
+        background: #fff;
+        border: 1px solid #eef0f4;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px -8px rgba(17, 24, 39, 0.08);
+    }
+
+    .explorer-table thead th {
+        background: #f9fafb;
+        color: #6b7280;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid #eef0f4;
+        padding: 0.85rem 1rem;
+    }
+
+    .explorer-table tbody td {
+        padding: 0.75rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .explorer-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .explorer-table tbody tr:hover {
+        background: #fafbff;
+    }
+
+    .item-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    .item-icon--folder {
+        background: #fff8e1;
+    }
+
+    .item-icon--file {
+        background: #eff6ff;
+    }
+
+    .type-stamp {
+        display: inline-block;
+        background: #f3f4f6;
+        color: #4b5563;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 0.22rem 0.55rem;
+        border-radius: 6px;
+    }
+
+    .object-id {
+        font-size: 0.78rem;
+        color: #9ca3af;
+        background: none;
+        padding: 0;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        background: #fafafa;
+        border: 1px dashed #e5e7eb;
+        border-radius: 14px;
+        color: #9ca3af;
+    }
+
+    .empty-state-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .rename-card {
+        max-width: 420px;
+        background: #fff;
+        border: 1px solid #eef0f4;
+        border-radius: 14px;
+        padding: 1.25rem;
+        margin-top: 1.25rem;
+        box-shadow: 0 8px 22px -12px rgba(17, 24, 39, 0.15);
+    }
+
+    .rename-label {
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #4f46e5;
+        margin-bottom: 0.6rem;
+    }
+</style>
 
 @code {
     private string currentFolderId = "folder-root";
