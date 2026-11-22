@@ -13,6 +13,7 @@ Projet réalisé dans le cadre d'un stage d'été chez **CODINBEST**.
 - [Modèle de données](#modèle-de-données)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
+- [Lancer avec Docker](#lancer-avec-docker)
 - [Endpoints de l'API](#endpoints-de-lapi)
 - [Interface CmisWorkbench](#interface-cmisworkbench)
 - [Tests](#tests)
@@ -90,9 +91,10 @@ Une contrainte d'unicité est appliquée sur `(ObjectProperty.ObjectId, ObjectPr
 
 ## Prérequis
 
-- [.NET SDK 8 ou supérieur](https://dotnet.microsoft.com/download)
-- [PostgreSQL](https://www.postgresql.org/download/) (avec pgAdmin recommandé)
-- [Postman](https://www.postman.com/) pour tester l'API (optionnel)
+- [.NET SDK 10](https://dotnet.microsoft.com/download) 
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) 
+- [PostgreSQL](https://www.postgresql.org/download/) 
+- [Postman](https://www.postman.com/)
 
 ---
 
@@ -101,7 +103,7 @@ Une contrainte d'unicité est appliquée sur `(ObjectProperty.ObjectId, ObjectPr
 ### 1. Cloner le dépôt
 
 ```bash
-git clone https://github.com/rayen1017/MiniCmis.git
+git clone https://github.com/rayen-ferjeni/MiniCmis.git
 cd MiniCmis
 ```
 
@@ -149,6 +151,40 @@ builder.Services.AddHttpClient<CmisExplorerService>(client =>
 ```
 
 ---
+---
+
+## Lancer avec Docker
+
+Une seule commande lance PostgreSQL, l'API et l'interface.
+
+```bash
+# Linux / macOS
+cp docker/.env.example docker/.env
+# Windows (CMD)
+copy docker\.env.example docker\.env
+```
+
+Modifier `POSTGRES_PASSWORD` dans `docker/.env`, puis :
+
+```bash
+docker compose -f docker/docker-compose.yml up --build
+```
+
+| Service | URL |
+|---|---|
+| Interface CmisWorkbench | http://localhost:8081 |
+| API | http://localhost:8080 |
+
+Au premier démarrage, l'API crée les tables (`EnsureCreated`) et insère les types de base. Les volumes `pgdata` et `filestore` conservent la base et les fichiers.
+
+| Fichier | Rôle |
+|---|---|
+| `docker/Dockerfile.api` | Image de l'API (build .NET 10, puis runtime) |
+| `docker/Dockerfile.workbench` | Build Blazor WebAssembly servi par Nginx |
+| `docker/docker-compose.yml` | Orchestration : PostgreSQL, API, Workbench |
+| `docker/.env.example` | Modèle des variables (le `.env` reste local) |
+
+L'adresse de l'API côté Blazor est lue dans `CmisWorkbench/wwwroot/appsettings.json` (`appsettings.Development.json` pour Visual Studio).
 
 ## Endpoints de l'API
 
@@ -194,6 +230,7 @@ Le serveur a également été testé avec [Apache Chemistry CMIS Workbench](http
 - La conformité complète au standard CMIS (`succinctProperties`, `allowableActions`, structure ACL) n'est que partiellement implémentée.
 - L'endpoint `move` est disponible côté API et côté service Blazor, mais n'est pas encore exposé dans l'interface Explorer.
 - Aucun mécanisme d'authentification n'est mis en place.
+- Dans Docker, le schéma est créé par `EnsureCreated` ; en développement local, les migrations EF Core restent utilisées.
 
 ---
 
@@ -205,7 +242,7 @@ Le serveur a également été testé avec [Apache Chemistry CMIS Workbench](http
 | ORM | Entity Framework Core |
 | Base de données | PostgreSQL |
 | Frontend | Blazor WebAssembly, Bootstrap |
-| Outils | Visual Studio, Postman, pgAdmin, GitHub, CMIS Workbench |
+| Outils | Visual Studio, Docker, Postman, pgAdmin, GitHub, CMIS Workbench |
 
 ---
 
